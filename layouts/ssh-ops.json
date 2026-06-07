@@ -1,0 +1,28 @@
+{
+  "session": "ssh-ops",
+  "description": "Inventory and log panes for SSH operations.",
+  "windows": [
+    {
+      "name": "inventory",
+      "layout": "even-horizontal",
+      "commands": [
+        "ssh bastion-1",
+        "ssh bastion-2"
+      ]
+    },
+    {
+      "name": "logs",
+      "layout": "main-vertical",
+      "commands": [
+        "tail -n 50 /var/log/auth.log"
+      ]
+    },
+    {
+      "name": "notes",
+      "layout": "tiled",
+      "commands": [
+        "echo 'session notes'"
+      ]
+    }
+  ]
+}
