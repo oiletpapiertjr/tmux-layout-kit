@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd)
+# shellcheck source=../lib/layouts.sh
+. "$repo_root/lib/layouts.sh"
+# shellcheck source=../lib/session.sh
+. "$repo_root/lib/session.sh"
+
+usage() {
+  cat <<'USAGE'
+tmux-up: boot tmux sessions from versioned JSON layouts
+
+Usage:
+  tmux-up --list
+  tmux-up [--dry-run] [--session NAME] LAYOUT
+
+Options:
+  --list           print available layout names
+  --dry-run        print planned windows without touching tmux
+  --session NAME   override the session name from the layout
+  -h, --help       show this help
+USAGE
+}
+
+main() {
+  local list_only=0 dry_run=0 session_override="" layout_name=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --list) list_only=1; shift ;;
+      --dry-run) dry_run=1; shift ;;
+      --session) [[ $# -ge 2 ]] || { printf 'missing value for --session\n' >&2; exit 2; }; session_override=$2; shift 2 ;;
+      -h|--help) usage; return 0 ;;
+      --*) printf 'unknown option: %s\n' "$1" >&2; return 2 ;;
+      *) [[ -z "$layout_name" ]] || { printf 'only one layout may be named\n' >&2; return 2; }; layout_name=$1; shift ;;
+    esac
+  done
+  if [[ $list_only -eq 1 ]]; then list_layouts; return 0; fi
+  if [[ -z "$layout_name" ]]; then usage >&2; return 2; fi
+  local file
+  file=$(resolve_layout "$layout_name") || return 2
+  local session
+  session=${session_override:-$(layout_session "$file")}
+  if [[ -z "$session" ]]; then printf 'layout has no session name\n' >&2; return 2; fi
+  if [[ $dry_run -eq 1 ]]; then
+    printf 'layout=%s session=%s\n' "$layout_name" "$session"
+    parse_layout "$file" | while IFS=$'\t' read -r kind win name layout command; do
+      case "$kind" in W) printf 'window %s %s [%s]\n' "$win" "$name" "$layout" ;; P) printf '  pane: %s\n' "$command" ;; esac
+    done
+    return 0
+  fi
+  if session_exists "$session"; then
+    printf 'session already exists: %s\n' "$session" >&2
+    return 1
+  fi
+  bootstrap_session "$file" "$session"
+  printf 'started session %s from %s\n' "$session" "$layout_name"
+}
+main "$@"
