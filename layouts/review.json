@@ -1,0 +1,21 @@
+{
+  "session": "review",
+  "description": "Diff and test panes for focused code review.",
+  "windows": [
+    {
+      "name": "diff",
+      "layout": "main-horizontal",
+      "commands": [
+        "git diff --stat",
+        "git diff"
+      ]
+    },
+    {
+      "name": "tests",
+      "layout": "even-vertical",
+      "commands": [
+        "tests/run.sh"
+      ]
+    }
+  ]
+}
