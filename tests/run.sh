@@ -29,5 +29,7 @@ fi
 TMUX_LAYOUT_ROOT="$repo_root/layouts" "$repo_root/bin/tmux-up" --dry-run ssh-ops > "$tmp_dir/dry.txt"
 grep -q 'window 0 inventory \[even-horizontal\]' "$tmp_dir/dry.txt" || fail 'dry-run window'
 grep -q 'pane: ssh bastion-2' "$tmp_dir/dry.txt" || fail 'dry-run pane'
+grep -q 'window 2 notes \[tiled\]' "$tmp_dir/dry.txt" || fail 'dry-run notes window'
+grep -q "pane: echo 'session notes'" "$tmp_dir/dry.txt" || fail 'dry-run notes pane'
 
 printf 'ok\n'
